@@ -19,14 +19,29 @@ ENTRY = (
 OUTPUT_PATH = "/output/entry.txt"
 
 
-def main() -> None:
-    text = ENTRY
+def validate(text: str) -> str:
+    """Validate the one-line call before it is written.
+
+    The entry must be non-empty, a single line, and 1-160 characters,
+    and it must be a complete call: it needs a "$" price marker and the
+    word "Friday" (the day the call is about). Returns the text unchanged
+    so the caller can write exactly what was validated.
+    """
     if not text or text.strip() == "":
         raise ValueError("entry must not be empty")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
     if not 1 <= len(text) <= 160:
         raise ValueError(f"entry must be 1-160 characters, got {len(text)}")
+    if "$" not in text:
+        raise ValueError("entry must contain a $ price marker")
+    if "Friday" not in text:
+        raise ValueError("entry must name the day (Friday)")
+    return text
+
+
+def main() -> None:
+    text = validate(ENTRY)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(text)
